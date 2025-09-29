@@ -38,11 +38,16 @@ public class EmployeeController {
 
     @GetMapping("/list")
     public ResponseEntity<Page<Employee>> listEmployee(@PageableDefault(size = 5) Pageable pageable) {
-        Page<Employee> employees = this.employeeService.finAll(pageable);
-        if (employees == null) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        try {
+            Page<Employee> employees = this.employeeService.finAll(pageable);
+            if (employees == null || employees.isEmpty()) {
+                return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+            }
+            return new ResponseEntity<>(employees, HttpStatus.OK);
+        } catch (Exception e) {
+            e.printStackTrace(); // log lỗi cụ thể
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        return new ResponseEntity<>(employees, HttpStatus.OK);
     }
 
     @GetMapping("/getInformation/{id}")

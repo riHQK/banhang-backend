@@ -1,6 +1,8 @@
 package vku.project.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 
 import javax.persistence.*;
 import java.util.Date;
@@ -11,46 +13,32 @@ import java.util.Set;
 public class Account {
     @Id
     private String account;
-    private String password;
     private Date dateCreate;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn( name="customer_id")
     @JsonIgnore
-    private Customers customer;
+    private String password;
+    @OneToOne
+    @JoinColumn(name = "customer_id")
+    @JsonIgnoreProperties({"account", "hibernateLazyInitializer", "handler"})
+    private Customers customer;   // 👉 giữ đúng 1 field duy nhất
 
-    @OneToMany(mappedBy = "account")
+    @OneToMany(mappedBy = "account", fetch = FetchType.LAZY)
     @JsonIgnore
     private Set<Orders> orders;
+
     @OneToMany(mappedBy = "account")
     @JsonIgnore
-    List<Product> products;
-    public Account() {
-    }
+    private List<Product> products;
 
-    public Account( String account, String password, Date dateCreate, Customers customers) {
+    public Account() {}
+
+    public Account(String account, String password, Date dateCreate, Customers customer) {
         this.account = account;
         this.password = password;
         this.dateCreate = dateCreate;
-        this.customer = customers;
-
+        this.customer = customer;
     }
 
-    public Account(String account, String password, Date dateCreate) {
-        this.account = account;
-        this.password = password;
-        this.dateCreate = dateCreate;
-    }
-
-    public Account( String account, String password, Date dateCreate, Customers customers, List<Product> products) {
-        this.account = account;
-        this.password = password;
-        this.dateCreate = dateCreate;
-        this.customer = customers;
-        this.products = products;
-    }
-
-
+    // ✅ chỉ giữ 1 getter/setter cho customer
     public Customers getCustomer() {
         return customer;
     }
@@ -75,8 +63,6 @@ public class Account {
         this.products = products;
     }
 
-
-
     public String getAccount() {
         return account;
     }
@@ -99,13 +85,5 @@ public class Account {
 
     public void setDateCreate(Date dateCreate) {
         this.dateCreate = dateCreate;
-    }
-
-    public Customers getCustomers() {
-        return customer;
-    }
-
-    public void setCustomers(Customers customers) {
-        this.customer = customers;
     }
 }

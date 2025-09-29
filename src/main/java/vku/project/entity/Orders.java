@@ -1,7 +1,7 @@
 package vku.project.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
@@ -11,7 +11,8 @@ import java.util.Set;
 @Entity
 public class Orders {
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)   // AUTO → nên đổi sang IDENTITY cho MySQL
+    @Column(name = "orders_id")   // 🔥 Khớp với OrderProduct
     private int ordersId;
     @NotNull
     private Date orderDate;
@@ -28,16 +29,16 @@ public class Orders {
     @JoinColumn(name = "idStatus")
     @JsonIgnore
     private StatusContract statusContract;
-    @ManyToOne
-    @JoinColumn(name = "employeeId")
-    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee")
+    @JsonIgnoreProperties({"orders", "hibernateLazyInitializer", "handler"})
     private Employee employee;
 
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account")
+    @JsonIgnoreProperties({"orders", "products", "hibernateLazyInitializer", "handler"})
     private Account account;
-
 
     public Orders() {
     }

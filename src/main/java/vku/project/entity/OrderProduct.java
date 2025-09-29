@@ -1,18 +1,18 @@
 package vku.project.entity;
 
 import javax.persistence.*;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @Entity
 public class OrderProduct {
     @EmbeddedId
     private OrderProductKey id;
-    @ManyToOne()
+    @ManyToOne
     @MapsId("productId")
-    @JoinColumn(name = "productId")
+    @JoinColumn(name = "product_id")
     private Product product;
-    @ManyToOne()
+    @ManyToOne
     @MapsId("ordersId")
-    @JoinColumn(name = "orderId")
+    @JoinColumn(name = "orders_id")
     private Orders orders;
     private int quantity;
     public OrderProduct() {

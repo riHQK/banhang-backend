@@ -16,7 +16,7 @@ import java.util.Date;
 import java.util.List;
 
 @Service
-public class OrderServieImpl implements OrderService {
+public class OrderServiceImpl implements OrderService {
     @Autowired
     CodeProductRepository codeProductRepository;
     @Autowired
@@ -39,9 +39,17 @@ public class OrderServieImpl implements OrderService {
         Account account1 = accountRepository.findById(dtoOrder.getAccount()).orElse(null);
         StatusContract statusContract = new StatusContract(1, "Open");
         Date date = new Date(System.currentTimeMillis());
-        Orders orders = new Orders(dtoOrder.getOrdersId(), date, dtoOrder.getAddress(), dtoOrder.getUserName(), dtoOrder.getPhone(),
-                dtoOrder.getTotal(), statusContract, account1);
-        Orders order1 = this.orderRepository.save(orders);
+        Orders orders = new Orders();
+        orders.setOrderDate(date);
+        orders.setAddress(dtoOrder.getAddress());
+        orders.setUserName(dtoOrder.getUserName());
+        orders.setPhone(dtoOrder.getPhone());
+        orders.setTotal(dtoOrder.getTotal());
+        orders.setStatusContract(statusContract);
+        orders.setAccount(account1);
+
+        Orders order1 = orderRepository.save(orders); // Hibernate tự sinh ID
+
         for (DtoProduct p : dtoOrder.getIdProduct()) {
             product1 = productRepository.findById(p.getProductId()).orElse(null);
 //            productList.add(product1);
@@ -49,8 +57,8 @@ public class OrderServieImpl implements OrderService {
                 if (product1.getProductQuantity() > 0) {
                     product1.setProductQuantity(product1.getProductQuantity() - 1);
                 }
-                OrderProductKey orderProductKey = new OrderProductKey(product1.getProductId(),order1.getOrdersId());
-                OrderProduct orderProduct = new OrderProduct(orderProductKey,product1,order1,p.getProductQuantity());
+                OrderProductKey orderProductKey = new OrderProductKey(product1.getProductId(), order1.getOrdersId());
+                OrderProduct orderProduct = new OrderProduct(orderProductKey, product1, order1, p.getProductQuantity());
                 orderProductService.save(orderProduct);
                 productRepository.save(product1);
             }

@@ -2,6 +2,7 @@ package vku.project.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import javax.persistence.*;
 import javax.validation.constraints.NotNull;
@@ -11,6 +12,7 @@ import java.util.Set;
 public class Customers {
     @Id
     private String idCustomer;
+
     @NotNull
     private String nameCustomer;
     @NotNull
@@ -22,33 +24,14 @@ public class Customers {
     @NotNull
     private String address;
 
-    @OneToOne(mappedBy = "customer",fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JsonIgnore
+    @OneToOne(mappedBy = "customer")  // 👉 phải khớp với tên field bên Account
+    @JsonIgnoreProperties({"customer", "hibernateLazyInitializer", "handler"})
     private Account account;
-    public Customers() {
-    }
 
-    public Customers(String idCustomer, String nameCustomer, String phone, String email, String idCard, String address, Set<Orders> orders) {
-        this.idCustomer = idCustomer;
-        this.nameCustomer = nameCustomer;
-        this.phone = phone;
-        this.email = email;
-        this.idCard = idCard;
-        this.address = address;
+    public Customers() {}
 
-    }
-
-    public Customers(String idCustomer, @NotNull String nameCustomer, @NotNull String phone, @NotNull String email, @NotNull String idCard, @NotNull String address, Account account) {
-        this.idCustomer = idCustomer;
-        this.nameCustomer = nameCustomer;
-        this.phone = phone;
-        this.email = email;
-        this.idCard = idCard;
-        this.address = address;
-        this.account = account;
-    }
-
-    public Customers(String idCustomer, @NotNull String nameCustomer, @NotNull String phone, @NotNull String email, @NotNull String idCard, @NotNull String address) {
+    public Customers(String idCustomer, String nameCustomer, String phone,
+                     String email, String idCard, String address) {
         this.idCustomer = idCustomer;
         this.nameCustomer = nameCustomer;
         this.phone = phone;
@@ -56,7 +39,6 @@ public class Customers {
         this.idCard = idCard;
         this.address = address;
     }
-
 
     public Account getAccount() {
         return account;
@@ -113,6 +95,5 @@ public class Customers {
     public void setAddress(String address) {
         this.address = address;
     }
-
-
 }
+

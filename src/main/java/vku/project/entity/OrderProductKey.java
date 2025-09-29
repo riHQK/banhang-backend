@@ -6,9 +6,10 @@ import java.io.Serializable;
 
 @Embeddable
 public class OrderProductKey implements Serializable {
-    @Column(name = "productId")
+    @Column(name = "product_id")
     private String productId;
-    @Column(name = "orderId")
+
+    @Column(name = "orders_id") // 🔥 phải trùng chính xác tên trong DB
     private int ordersId;
 
     public OrderProductKey() {

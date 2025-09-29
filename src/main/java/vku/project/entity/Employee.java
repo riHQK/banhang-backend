@@ -4,7 +4,8 @@ import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.Set;
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 @Entity
 public class Employee {
     @Id
@@ -27,13 +28,14 @@ public class Employee {
     private String level;
     private String avatar;
 
-    @OneToMany(mappedBy = "employee")
+    @OneToMany(mappedBy = "employee", fetch = FetchType.LAZY)
+    @JsonIgnore  // ✅ tránh serialize vòng
     private Set<Orders> orders;
 
     @ManyToOne(targetEntity = Position.class)
     @JoinColumn(name = "positionId")
+    @JsonIgnoreProperties({"employees", "hibernateLazyInitializer", "handler"})
     private Position position;
-
     public Employee() {
     }
 

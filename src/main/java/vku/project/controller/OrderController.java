@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import vku.project.dto.DtoOrder;
+import vku.project.dto.OrderProductResponse;
 import vku.project.entity.Account;
 import vku.project.entity.OrderProduct;
 import vku.project.entity.Orders;
@@ -42,13 +43,24 @@ public class OrderController {
     }
 
     @GetMapping("/listOrder-Admin")
-    public ResponseEntity<Page<OrderProduct>> finall(@PageableDefault(size = 5) Pageable pageable) {
+    public ResponseEntity<Page<OrderProductResponse>> finall(@PageableDefault(size = 5) Pageable pageable) {
         Page<OrderProduct> orderProducts = this.orderProductService.findAllOrder(pageable);
-        if (orderProducts == null) {
-            return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        }
-        return new ResponseEntity<>(orderProducts, HttpStatus.OK);
+
+        Page<OrderProductResponse> dtoPage = orderProducts.map(op ->
+                new OrderProductResponse(
+                        op.getOrders() != null ? op.getOrders().getOrdersId() : -1,
+                        op.getProduct() != null ? op.getProduct().getProductName() : "Unknown",
+                        (op.getOrders() != null && op.getOrders().getAccount() != null) ? op.getOrders().getAccount().getAccount() : null,
+                        op.getOrders() != null ? op.getOrders().getTotal() : 0,
+                        op.getQuantity(),
+                        op.getOrders() != null ? op.getOrders().getAddress() : "",
+                        op.getOrders() != null ? op.getOrders().getPhone() : ""
+                )
+        );
+
+        return ResponseEntity.ok(dtoPage);
     }
+
 
     @GetMapping("/getOrders/{id}")
     public ResponseEntity<List<Orders>> getOrders(@PathVariable String id) {
@@ -70,14 +82,31 @@ public class OrderController {
     }
 
     @GetMapping("/search")
-    public ResponseEntity<Page<OrderProduct>> search(@RequestParam("key") String name, @PageableDefault(size = 5) Pageable pageable) {
-        System.out.println();
+    public ResponseEntity<Page<OrderProductResponse>> search(
+            @RequestParam("key") String name,
+            @PageableDefault(size = 5) Pageable pageable) {
+
         Page<OrderProduct> orderProducts = this.orderProductService.search(name, pageable);
+
         if (orderProducts.isEmpty()) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        return new ResponseEntity<>(orderProducts, HttpStatus.OK);
+
+        Page<OrderProductResponse> dtoPage = orderProducts.map(op ->
+                new OrderProductResponse(
+                        op.getOrders().getOrdersId(),
+                        op.getProduct().getProductName(),
+                        op.getOrders().getAccount() != null ? op.getOrders().getAccount().getAccount() : null,
+                        op.getOrders().getTotal(),
+                        op.getQuantity(),
+                        op.getOrders().getAddress(),
+                        op.getOrders().getPhone()
+                )
+        );
+
+        return new ResponseEntity<>(dtoPage, HttpStatus.OK);
     }
+
 
     @GetMapping("/statisticOrder")
     public ResponseEntity<List<Orders>> listResponseEntity(@RequestParam(value = "start", required = false) String start,
